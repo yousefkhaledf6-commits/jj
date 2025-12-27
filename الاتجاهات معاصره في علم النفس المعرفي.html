@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>الاتجاهات المعاصرة في علم النفس | Mr. Yousef Khaled</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+
+body {
+    font-family: 'Cairo', Arial, sans-serif;
+    direction: rtl;
+    margin: 0;
+    padding: 0;
+    background: linear-gradient(135deg, #6a11cb, #2575fc);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.container {
+    background: rgba(255,255,255,0.95);
+    max-width: 900px;
+    width: 90%;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    transition: background 0.5s;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.logo {
+    width: 60px;
+    height: 60px;
+    background: #243b55;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: bold;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+}
+
+.teacher-info h2 { margin:0; font-size: 22px; }
+.teacher-info p { margin: 3px 0 0; font-size: 16px; color: #555; }
+
+.question { font-size: 22px; font-weight: bold; margin-bottom: 20px; }
+label { display: block; margin: 12px 0; cursor: pointer; font-size: 20px; transition: transform 0.2s; }
+label:hover { transform: scale(1.05); }
+button {
+    margin-top: 20px;
+    padding: 15px;
+    width: 100%;
+    background: #243b55;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 20px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+button:hover { background: #1e3c72; }
+
+.feedback { margin-top: 20px; font-weight: bold; font-size: 20px; opacity:0; transition: opacity 0.7s; }
+.correct { color: green; }
+.wrong { color: red; }
+
+.result { text-align: center; font-size: 24px; font-weight: bold; margin-bottom: 15px; }
+.review { margin-top: 25px; background: #f0f0f0; padding: 20px; border-radius: 12px; max-height: 500px; overflow-y: auto; }
+.review p { margin: 8px 0; font-size: 18px; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+      <div class="logo">YK</div>
+      <div class="teacher-info">
+          <h2>Mr. Yousef Khaled</h2>
+          <p>Science Teacher</p>
+      </div>
+  </div>
+
+  <div id="quiz"></div>
+  <button onclick="nextQuestion()">التالي</button>
+</div>
+
+<script>
+// =================== كل الأسئلة ===================
+const questions = [
+  // أسئلة صح/خطأ
+  {type:"TF", question:"ينطلق علم النفس المعرفي من فرضية أن التفكير هو عملية معالجة معلومات تتم داخل \"الصندوق الأسود\" (الدماغ).", correct:"صح"},
+  {type:"TF", question:"يعود أصل تسمية علم النفس المعرفي إلى مفهوم المعرفة \"cognition\" المستند إلى آليات النشاط العقلي.", correct:"صح"},
+  {type:"TF", question:"ظهر الاتجاه المعرفي في ظل الثورة المعرفية التي انطلقت في منتصف القرن العشرين.", correct:"صح"},
+  {type:"TF", question:"قدم علم النفس المعرفي قطيعة معرفية مع المدرسة السلوكية على مستوى موضوع الدراسة.", correct:"صح"},
+  {type:"TF", question:"ركزت المدرسة السلوكية على دراسة الأنشطة العقلية الداخلية التي أهملها المنظور المعرفي.", correct:"خطأ"},
+  {type:"TF", question:"يعد واطسون وبافلوف وسكنر من أبرز مؤسسي المدرسة السلوكية.", correct:"صح"},
+  {type:"TF", question:"استعار المنظور المعرفي مفاهيم وأساليب فنية من علم الحاسب الآلي والذكاء الاصطناعي.", correct:"صح"},
+  {type:"TF", question:"يستخدم مفهوم \"المثير\" في علم النفس المعرفي بدلاً من مفهوم \"المعلومة\" المستخدم في السلوكية.", correct:"خطأ"},
+  {type:"TF", question:"انفتح علم النفس المعرفي على طريقة \"الاستبطان\" كإجراء منهجي بجانب المنهج التجريبي.", correct:"صح"},
+  {type:"TF", question:"لا يزال المنهج التجريبي محتفظاً بقيمته العلمية في المنظور المعرفي رغم صعوبة ضبط بعض المواضيع.", correct:"صح"},
+  {type:"TF", question:"يعرف الانتباه بأنه حالة من الوعي المركز على عينة من المعلومات المدركة المتاحة.", correct:"صح"},
+  {type:"TF", question:"من الوظائف الأساسية للانتباه تصفية المعلومات غير الضرورية وإبعادها.", correct:"صح"},
+  {type:"TF", question:"نظام التحكم الانتباهي الخارجي يعمل من \"أعلى لأسفل\" وهو مسئول عن رد الفعل الانعكاسي.", correct:"خطأ"},
+  {type:"TF", question:"نظام التحكم الباطني أكثر إرادية ومسئول عن عمليات التركيز والوعي.", correct:"صح"},
+  {type:"TF", question:"يتضمن الإدراك الحواس الجسدية فقط دون العمليات العقلية المفسرة لها.", correct:"خطأ"},
+  {type:"TF", question:"سعت المدرسة البنائية بقيادة تيتشينر إلى اختزال التفكير البشري إلى عناصره البدائية.", correct:"صح"},
+  {type:"TF", question:"تشير الأساليب المعرفية إلى الفروق الفردية في طرق معالجة المعلومات والتفاعل مع المواقف.", correct:"صح"},
+  {type:"TF", question:"افترض \"أدلر\" أن لكل شخص أسلوب حياة فريداً لا يتكرر عند شخص آخر.", correct:"صح"},
+  {type:"TF", question:"يعمل أسلوب \"التروي - الاندفاع\" على التعبير عن مدى تأمل الفرد للمعلومات قبل اتخاذ القرار.", correct:"صح"},
+  {type:"TF", question:"يرى المنظور المعرفي أن عقل المتعلم \"صفحة بيضاء\" ترتسم عليها المؤثرات الخارجية فقط.", correct:"خطأ"},
+  {type:"TF", question:"المعرفة القبلية (السابقة) تشكل أهم متغير في بناء المعرفة الجديدة لدى المتعلم.", correct:"صح"},
+  {type:"TF", question:"مرحلة \"التنبيه\" في الانتباه هي التي يستثار فيها الجهاز العصبي نتيجة مثير خارجي أو داخلي.", correct:"صح"},
+  {type:"TF", question:"مرحلة \"الاستمرارية\" تعني تثبيت الانتباه على المثير المختار وحجب المشتتات.", correct:"خطأ"},
+  {type:"TF", question:"وفقاً لنظرية \"عنق الزجاجة\"، يمكن للدماغ معالجة جميع بيانات الإدخال المرئي في وقت واحد.", correct:"خطأ"},
+  {type:"TF", question:"\"ما وراء الإدراك\" (Meta Perception) هو الأفكار التي يمتلكها الفرد عن أفكاره وعملياته الإدراكية الخاصة.", correct:"صح"},
+  // أسئلة اختيار من متعدد
+  {type:"MC", question:"المجال السيكولوجي الذي يهتم بدراسة \"الصندوق الأسود\" هو:", options:["السلوكية الكلاسيكية","علم النفس المعرفي","التحليل النفسي","علم النفس الاجتماعي"], correct:"علم النفس المعرفي"},
+  {type:"MC", question:"نشأ علم النفس المعرفي كبديل لتجاوز نقائص المدرسة:", options:["الجشطلت","البنائية","السلوكية","الوظيفية"], correct:"السلوكية"},
+  {type:"MC", question:"من الموضوعات التي يدرسها علم النفس المعرفي:", options:["الذاكرة واللغة","حل المشكلات والذكاء","الانتباه والإدراك","كل ما سبق"], correct:"كل ما سبق"},
+  {type:"MC", question:"العملية السلوكية والمعرفية للسيطرة بشكل اختياري على جانب منفصل من المعلومات تسمى:", options:["التعلم","الانتباه","الذاكرة","التفكير"], correct:"الانتباه"},
+  {type:"MC", question:"تسمى مرحلة توجيه الانتباه نحو المثير الأكثر أهمية من بين عدة مثيرات بـ:", options:["الاستثارة","التركيز","الانتقاء","الاستجابة"], correct:"الانتقاء"},
+  {type:"MC", question:"مبدأ الجشطلت الذي ينص على أن المجال الإدراكي ينقسم إلى جزء سائد وخلفية هو:", options:["قانون التشابه","مبدأ الشكل والأرضية","قانون الإغلاق","مبدأ البساطة"], correct:"مبدأ الشكل والأرضية"},
+  {type:"MC", question:"الميل إلى إدراك الأشكال غير المتكاملة كأنها كاملة للوصول للاستقرار يسمى:", options:["قانون التقارب","قانون الغلق","مبدأ التشارك","قانون التنظيم"], correct:"قانون الغلق"},
+  {type:"MC", question:"يحدث \"التداخل الرجعي\" في الذاكرة عندما:", options:["يعوق التعلم القديم استرجاع الجديد","يعوق التعلم الجديد استرجاع القديم","تتماثل المعلومات في الذاكرة","يتم نسيان المعلومات تلقائياً"], correct:"يعوق التعلم الجديد استرجاع القديم"},
+  {type:"MC", question:"وفقاً لكانمان، \"الجهد العقلي\" (Mental Effort) يؤدي إلى:", options:["اليسر الإدراكي","العبء الإدراكي","المزاج الجيد","سرعة المعالجة التلقائية"], correct:"العبء الإدراكي"},
+  {type:"MC", question:"ميل الفرد لتشكيل وجهة نظره بناءً على أول معلومة تصل إليه يسمى:", options:["التحيز المعرفي (Anchoring)","التروي","الاستجابة المرنة","التكامل المعرفي"], correct:"التحيز المعرفي (Anchoring)"},
+  {type:"MC", question:"يركز نظام \"التحكم البشري\" في الرؤية على تمرير كمية بيانات عبر ما يسمى بـ:", options:["المرشح الواسع","عنق الزجاجة","المسجل الحسي","الذاكرة العاملة"], correct:"عنق الزجاجة"},
+  {type:"MC", question:"المصطلح الذي يشير إلى 'العمليات التي يتم من خلالها تحويل المدخلات الحسية، وتخفيفها، وتطويرها، واستعادتها' هو:", options:["التعلم الشرطي","علم النفس المعرفي","الاتجاه الإنساني","الفعل المنعكس"], correct:"علم النفس المعرفي"},
+  {type:"MC", question:"في نموذج معالجة المعلومات، يطلق على الذاكرة التي تحفظ المعلومات لفترة تتراوح بين 15 إلى 30 ثانية:", options:["الذاكرة الحسية","الذاكرة طويلة المدى","الذاكرة قصيرة المدى (العاملة)","الذاكرة الدائمة"], correct:"الذاكرة قصيرة المدى (العاملة)"},
+  {type:"MC", question:"القدرة على اختيار مثير معين من بين عدة مثيرات مشتتة تعرف بـ:", options:["الانتباه الانتقائي","الانتباه المستمر","الانتباه المقسم","اليقظة"], correct:"الانتباه الانتقائي"},
+];
+
+// ========== المتغيرات ==========
+
+let current = 0;
+let score = 0;
+let studentAnswers = [];
+
+const colors = ["#ffadad","#ffd6a5","#fdffb6","#caffbf","#9bf6ff","#a0c4ff","#bdb2ff","#ffc6ff"];
+
+// ========== عرض السؤال ==========
+function showQuestion() {
+  if(current >= questions.length){
+    showResult();
+    return;
+  }
+
+  const q = questions[current];
+  const quizDiv = document.getElementById("quiz");
+  quizDiv.innerHTML = "";
+
+  document.querySelector(".container").style.background = colors[current % colors.length];
+
+  const questionEl = document.createElement("div");
+  questionEl.className = "question";
+  questionEl.textContent = `${current+1}. ${q.question}`;
+  quizDiv.appendChild(questionEl);
+
+  if(q.type === "TF"){
+    ["صح","خطأ"].forEach(opt=>{
+      const label = document.createElement("label");
+      label.innerHTML = `<input type="radio" name="answer" value="${opt}"> ${opt}`;
+      quizDiv.appendChild(label);
+    });
+  } else {
+    q.options.forEach(opt=>{
+      const label = document.createElement("label");
+      label.innerHTML = `<input type="radio" name="answer" value="${opt}"> ${opt}`;
+      quizDiv.appendChild(label);
+    });
+  }
+}
+
+// ========== الانتقال للسؤال التالي ==========
+function nextQuestion(){
+  const selected = document.querySelector('input[name="answer"]:checked');
+  if(!selected){
+    alert("اختر إجابة أولاً!");
+    return;
+  }
+
+  const answer = selected.value;
+  const q = questions[current];
+
+  studentAnswers.push({question:q.question, yourAnswer:answer, correct:q.correct});
+
+  if(answer === q.correct) score++;
+
+  current++;
+  showQuestion();
+}
+
+// ========== عرض النتيجة ==========
+function showResult(){
+  const quizDiv = document.getElementById("quiz");
+  quizDiv.innerHTML = `
+    <div class="result">لقد أنهيت الاختبار! درجتك: ${((score/questions.length)*100).toFixed(2)}%</div>
+    <div class="review">
+      <h3>مراجعة الإجابات:</h3>
+      ${studentAnswers.map(a=>`<p><strong>السؤال:</strong> ${a.question}<br><strong>إجابتك:</strong> ${a.yourAnswer} | <strong>الصحيح:</strong> ${a.correct}</p>`).join('')}
+    </div>
+  `;
+}
+
+// بدء الاختبار
+showQuestion();
+</script>
+</body>
+</html>
